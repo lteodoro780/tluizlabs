@@ -1,59 +1,15 @@
-﻿# tluizlabs
-Infrastructure and Linux enthusiast focused on automation, enterprise environments, self-hosted services and large-scale Linux deployments.
+# tluizlabs • Implantação Linux e redes
 
+## Migração de mais de 300 estações para Kubuntu
 
-## Areas of Interest
+Liderei a migração para Kubuntu com integração ao Active Directory. A clonagem da imagem acelerou a distribuição, mas repetiu o nome das máquinas. O estudo mostra como diferenciamos as estações e distribuímos atualizações, antivírus e impressoras.
 
-* Linux Infrastructure
-* Active Directory Integration
-* Enterprise Networking
-* Infrastructure Automation
-* PowerShell and Bash Scripting
-* Offline AI Systems
-* Embedded Linux
-* Homelab and Self-hosted Services
-* Deployment Automation
+[Ver o procedimento e os critérios de aceite](kubuntu-enterprise/deployment-300-estacoes.md) · [Abrir o estudo de caso ilustrado](https://lteodoro780.github.io/casos/migracao-kubuntu.html)
 
-## Current Projects
+## Laboratório de switching com Huawei S5720
 
-* SENTINELA AI
-* Kubuntu enterprise deployment environments
-* Linux integration with Active Directory using CID
-* Huawei switch stack and LACP laboratories
-* Armbian and Amlogic ARM experiments
-* GPO automation and infrastructure scripting
+O projeto Vanguardeira precisava de mais portas de rede. O registro descreve o empilhamento de dois switches e a investigação de uma porta que não entrava no grupo de agregação.
 
-## Technologies
+[Consultar o registro do laboratório](huawei/istack-lacp-s5720.md) · [Conhecer o Vanguardeira](https://github.com/lteodoro780/vanguardeira-project)
 
-* Debian
-* Ubuntu / Kubuntu
-* Docker
-* Active Directory
-* PowerShell
-* Bash
-* Huawei
-* VLAN / LACP / Stack
-* Open WebUI
-* Ollama
-* Armbian
-* Yocto Project
-
-## Focus
-
-Most repositories are focused on:
-
-* Infrastructure laboratories
-* Deployment environments
-* Network automation
-* Linux customization
-* Enterprise support environments
-* Hardware reuse and low-cost infrastructure
-
-## Philosophy
-
-Build practical systems.
-Document processes clearly.
-Automate repetitive tasks.
-Maintain simple and reliable infrastructure.
-
-
+Para roteiros menores de diagnóstico de servidores, GLPI e inventário, consulte o [Infra TI Labs](https://github.com/lteodoro780/infra-ti-labs).

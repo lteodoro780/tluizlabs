@@ -1,13 +1,8 @@
-﻿# Kubuntu Enterprise Deployment — 300+ Estações
+# Kubuntu Enterprise Deployment — 300+ Estações
 
-## Objetivo
+Liderei a migração de **mais de 300 estações** para Kubuntu com Active Directory. A imagem de referência padronizou a instalação. O desafio após a clonagem foi dar uma identidade própria a cada estação antes de distribuir as políticas do setor.
 
-Migrar um parque de mais de 300 estações de trabalho para Kubuntu, padronizando o ambiente com software livre e com integração completa ao domínio Active Directory (autenticação, GPO, antivírus, atualizações e impressoras).
-
-## Escala
-
-- 300+ estações de trabalho.
-- Implantação padronizada via imagem clonada.
+[Estudo de caso no portfólio](https://lteodoro780.github.io/casos/migracao-kubuntu.html) · [Critérios de aceite e reversão](#aceite-e-reversão)
 
 ## 1. Implantação em massa (Rescuezilla)
 
@@ -42,25 +37,17 @@ A imagem clonada replicava o **mesmo hostname** em todas as máquinas restaurada
 
 Um script Bash, disparado via GPO (CID) logo após a finalização da instalação, gerava um **hostname único por máquina**, baseado na VLAN do setor + final do IP atribuído.
 
+### Como adaptar a regra com segurança
+
+A associação entre setor e terceiro octeto era uma convenção local. Uma VLAN não pode ser inferida de um endereço IPv4 em qualquer rede. Em uma máquina com Wi-Fi e cabo, a ordem de saída de `hostname -I` é insuficiente para escolher a interface de gestão.
+
+Para reproduzir a **seleção** em laboratório, use a interface prevista no inventário e um destino de teste da rede gerenciada. A consulta abaixo exibe a rota escolhida pelo sistema. Substitua o endereço documental antes do teste.
+
 ```bash
-#!/bin/bash
-# gerar-hostname.sh
-# Executado via GPO (CID) após a implantação da imagem
-
-IP=$(hostname -I | awk '{print $1}')
-VLAN_SETOR=$(echo "$IP" | cut -d. -f3)       # Exemplo: octeto que identifica o setor/VLAN
-HOST_SUFFIX=$(echo "$IP" | cut -d. -f4)      # Último octeto do IP
-
-NOVO_HOSTNAME="kb-vlan${VLAN_SETOR}-pc${HOST_SUFFIX}"
-
-hostnamectl set-hostname "$NOVO_HOSTNAME"
-echo "Hostname definido: $NOVO_HOSTNAME"
-
-# Reaplica o registro no DNS/DHCP, se necessário
-systemctl restart systemd-networkd 2>/dev/null
+ip -4 route get 192.0.2.10
 ```
 
-Esse script resolveu o conflito, já que cada estação passou a ter um hostname derivado da sua própria VLAN e IP, eliminando duplicidade.
+Confira os campos `dev` e `src` e compare-os com a interface e a sub-rede previstas para o equipamento. Se a rota usar Wi-Fi, VPN ou outra interface imprevista, interrompa o lote e revise o roteamento. Mesmo com a interface certa, confirme a unicidade no inventário, AD e DNS antes de renomear. Se o DHCP for dinâmico, mantenha uma associação persistente entre o equipamento e o nome aprovado para evitar renomeações na troca de endereço.
 
 ## 4. Antivírus via GPO (Kaspersky)
 
@@ -88,6 +75,21 @@ A configuração de impressoras seguiu uma lógica parecida com a do hostname: u
 - Mais de 300 estações migradas para Kubuntu e padronizadas com software livre.
 - Antivírus, atualizações e impressoras centralizados e automatizados via GPO.
 - Conflito de hostname/DHCP identificado e resolvido via automação.
+
+## Aceite e reversão
+
+Roteiro recomendado para repetir a implantação. Os itens abaixo são critérios para um novo lote, sem atribuir medições retrospectivas à migração.
+
+| Etapa | Critério para avançar | Evidência a registrar |
+| --- | --- | --- |
+| Antes da clonagem | Dados do usuário preservados, imagem anterior disponível e restauração testada em uma máquina piloto | Identificador da imagem e resultado da restauração |
+| Primeiro boot | Interface e endereço previstos, nome único e resolução DNS consistente | Resultado da conferência antes e depois de reiniciar |
+| Domínio | Usuário de teste entra no domínio, recebe as políticas do setor e não ganha permissões extras | Resultado do login e das políticas esperadas |
+| Serviços | Mirror responde, agente de proteção está ativo e a fila CUPS correta imprime uma página de teste | Resultado por serviço, máquina e lote |
+
+**Quando parar.** Se um critério falhar no piloto, suspenda a expansão. Registre o erro, a versão da imagem e a última etapa bem-sucedida. Preserve arquivos alterados desde a clonagem.
+
+**Como voltar.** Para uma falha isolada de política, reverta a alteração no grupo piloto e repita o teste. Se a imagem estiver comprometida, confirme a identidade do equipamento e o disco de destino antes de restaurar a cópia validada. Recupere os dados do usuário e reconcilie nome, vínculo ao domínio e DNS com o inventário anterior. Repita o aceite e só retome o lote após corrigir a causa e validar um novo piloto.
 
 ## Observações de segurança
 
